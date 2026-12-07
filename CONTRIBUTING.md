@@ -2,7 +2,7 @@
 
 Contributions are licensed under the Apache License 2.0 in [`LICENSE`](LICENSE). There is no separate contributor agreement.
 
-Do not add IRC behavior, Tokio, listeners, or parsers unless the owner has authorized that milestone in [`docs/roadmap.md`](docs/roadmap.md).
+Do not add IRC behavior, Tokio, listeners, or parsers beyond the milestone the owner has authorized in [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Local verification
 
@@ -66,4 +66,4 @@ Allowed dependency licenses are Apache-2.0 (including the LLVM exception), MIT, 
 
 A new license, a git dependency, or a second copy of a crate requires this file to change in the same commit. GPL, LGPL, and AGPL dependencies are out of policy unless an ADR accepts that specific crate. Vulnerability advisories fail the check. Yanked crates fail (`yanked = "deny"`). Unsound crates fail for the whole graph (`unsound = "all"`). Unmaintained crates fail for the whole graph, including transitive dependencies (`unmaintained = "all"`). That is stricter than cargo-deny's default of `workspace`, which fails only a direct dependency of a workspace crate. The `ignore` list is empty. A future exception is one explicit `ignore` entry, with a written justification and owner approval in the same change. Do not add a broad advisory exemption, weaken the other dependency checks, or extend the license allowlist to silence a failure. The graph is checked for Linux and macOS on x86_64 and aarch64, which matches the supported platforms.
 
-ENG-001 has no external application dependencies. Do not add one for this milestone. Path dependencies inside the workspace carry `version = "0.0.0"`, matching the workspace package version, because a versionless path dependency is a wildcard and `deny.toml` rejects wildcards.
+ENG-001 and ENG-002 have no external application dependencies. A dependency added later has to satisfy this file and `deny.toml`. Path dependencies inside the workspace carry `version = "0.0.0"`, matching the workspace package version, because a versionless path dependency is a wildcard and `deny.toml` rejects wildcards.

@@ -1,6 +1,6 @@
 # Roadmap
 
-No dates. A milestone is not done until its acceptance criteria pass and the owner accepts the review. ENG-001 is not accepted while remote CI has not run.
+No dates. A milestone is not done until its acceptance criteria pass and the owner accepts the review.
 
 Obligations C-001 through C-008 are recorded here and in the named ADRs. They are not implemented in ENG-001.
 
@@ -8,7 +8,16 @@ Obligations C-001 through C-008 are recorded here and in the named ADRs. They ar
 
 Objective: repository, toolchain, docs, ADRs, and CI. No IRC behavior.
 
-Status: local tree prepared. Remote GitHub Actions has not run. Not accepted.
+Status: accepted by the owner on 2026-12-06. The accepted commit is `7c79a4fa69d88eafe187edb5f0e7394c67be2f64` on `main`.
+
+- Repository: <https://github.com/justinrm/rusty-ircd>
+- CI: <https://github.com/justinrm/rusty-ircd/actions/runs/47742109200>
+- Independent engineering review: pass
+- Independent remediation verification: pass
+- Linux CI: pass
+- macOS CI: pass
+
+The four independent review findings are resolved. Acceptance of M0 authorizes ENG-002 only.
 
 ## M1 — ENG-002 — Protocol foundation
 
@@ -16,9 +25,9 @@ Depends on M0.
 
 Parse and serialize with bounded framing and fallible encoding. No Tokio. Detect an oversized inbound frame, and represent and encode `417` (`ERR_INPUTTOOLONG`). Do not transmit that numeric over TCP in this milestone. Encoding it is not verification of oversized-input handling. Parse a syntactically valid client-supplied prefix without using it as the command origin. Discarding that prefix is ENG-004 (A-PREFIX).
 
-Open before this milestone can be accepted:
+Status: implemented on `eng-002-protocol-foundation`. Not accepted. Independent review and owner acceptance are still required. This status does not authorize ENG-003.
 
-- C-005, recorded in A-LEN and A-OUTBOUND. Finish outbound grammar validation: command syntax, prefix syntax, parameter count, illegal middle parameters, and embedded control characters. Define the framing byte limit for both CRLF and accepted lone-LF input.
+C-005 is resolved in A-LEN and A-OUTBOUND. No C-* obligation remains open for this milestone. Acceptance still requires review.
 
 ## M2 — ENG-003 — Asynchronous networking
 

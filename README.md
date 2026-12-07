@@ -1,8 +1,8 @@
 # Rusty-IRCd
 
-Rusty-IRCd is an independent IRC daemon written in Rust. This repository is the engineering foundation only.
+Rusty-IRCd is an independent IRC daemon written in Rust.
 
-The project is under development. It does not implement IRC. It is not suitable for public deployment, and it must not be exposed beyond loopback until a later milestone and a separate written owner approval.
+The protocol crate frames inbound lines, parses and serializes messages, and compares names with ASCII casemapping. The binary does not listen. The server does not register clients or keep channel state. It is not suitable for public deployment, and it must not be exposed beyond loopback until a later milestone and a separate written owner approval.
 
 ## Build
 

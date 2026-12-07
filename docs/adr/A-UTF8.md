@@ -18,4 +18,4 @@ The Hybrid UTF-8-then-Latin-1 fallback accepts more historical clients and misla
 
 ## Consequences
 
-U-IRCTEST-UTF8 remains open: the non-UTF-8 irctest cases have not been read. A failure there is recorded before it is treated as a defect.
+`Message::parse` rejects bytes that are not UTF-8. It does not decode them as Latin-1. Advertising `UTF8ONLY` is ENG-004. U-IRCTEST-UTF8 remains open: the non-UTF-8 irctest cases have not been read. A failure there is recorded before it is treated as a defect.

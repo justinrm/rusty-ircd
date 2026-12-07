@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
-description = "IRC protocol types, framing, and serialization. No protocol behavior is implemented."
+description = "IRC framing, message parsing, fallible serialization, and ASCII casemapping."
 
 [lints]
 workspace = true
