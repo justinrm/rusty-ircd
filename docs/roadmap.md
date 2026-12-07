@@ -1,6 +1,6 @@
 # Roadmap
 
-No dates. A milestone is not done until its acceptance criteria pass and the owner accepts the review. ENG-001 is not accepted while remote CI has not run.
+No dates. A milestone is not done until its acceptance criteria pass and the owner accepts the review.
 
 Obligations C-001 through C-008 are recorded here and in the named ADRs. They are not implemented in ENG-001.
 
@@ -8,7 +8,16 @@ Obligations C-001 through C-008 are recorded here and in the named ADRs. They ar
 
 Objective: repository, toolchain, docs, ADRs, and CI. No IRC behavior.
 
-Status: local tree prepared. Remote GitHub Actions has not run. Not accepted.
+Status: accepted by the owner on 2026-12-06. The accepted commit is `7c79a4fa69d88eafe187edb5f0e7394c67be2f64` on `main`.
+
+- Repository: <https://github.com/justinrm/rusty-ircd>
+- CI: <https://github.com/justinrm/rusty-ircd/actions/runs/47742109200>
+- Independent engineering review: pass
+- Independent remediation verification: pass
+- Linux CI: pass
+- macOS CI: pass
+
+The four independent review findings are resolved. Acceptance of M0 authorizes ENG-002 only.
 
 ## M1 — ENG-002 — Protocol foundation
 
