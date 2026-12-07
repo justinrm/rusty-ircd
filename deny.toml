@@ -1,0 +1,50 @@
+# Dependency policy for cargo-deny 0.22.3.
+# The authoritative prose is CONTRIBUTING.md. This file is what CI enforces.
+# Adding a dependency whose license is not listed here requires updating this
+# file in the same change. Copyleft licenses are not allowed unless an ADR
+# accepts that dependency.
+
+[graph]
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+]
+all-features = false
+
+[advisories]
+# Stricter than cargo-deny's default of "workspace": an unmaintained
+# advisory fails for every crate in the graph, including transitive ones.
+# An exception is an explicit ignore entry and needs the justification
+# and owner approval described in CONTRIBUTING.md.
+unmaintained = "all"
+unsound = "all"
+yanked = "deny"
+ignore = []
+
+[bans]
+multiple-versions = "deny"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+
+[licenses]
+# The allow list is the policy for future dependencies. An empty third-party
+# graph does not exercise every entry, so unused allowances are expected.
+unused-allowed-license = "allow"
+confidence-threshold = 0.93
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "Zlib",
+]

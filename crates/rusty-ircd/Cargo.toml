@@ -1,0 +1,15 @@
+[package]
+name = "rusty-ircd"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Rusty-IRCd executable. No IRC server is implemented."
+
+[dependencies]
+rusty-ircd-core = { version = "0.0.0", path = "../rusty-ircd-core" }
+rusty-ircd-protocol = { version = "0.0.0", path = "../rusty-ircd-protocol" }
+
+[lints]
+workspace = true
