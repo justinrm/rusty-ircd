@@ -18,4 +18,4 @@ Compare with `ascii` casemapping and advertise `CASEMAPPING=ascii`. The comparis
 
 ## Consequences
 
-ENG-004 advertises the token. The behavior is unimplemented.
+`equivalent` and `canonical` implement `ascii` and take the mapping as an argument. `rfc1459` is not implemented. ENG-004 still advertises `CASEMAPPING=ascii`.

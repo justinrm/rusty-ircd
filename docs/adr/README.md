@@ -49,4 +49,4 @@ An accepted ADR is owner-approved. P-010 is deferred and is not an accepted tech
 | [P-013](P-013.md) | accepted | Linux and macOS |
 | [P-014](P-014.md) | accepted | Repository and executable name |
 
-Open obligations C-001 through C-008 are inside A-LEN, A-OUTBOUND, A-CLEANUP, A-NICKRES, A-REG, A-LISTS, A-NOECHO, A-NOTICE, and A-TOPIC, and they are listed again on the roadmap milestones that must resolve them.
+Open obligations C-001 through C-008 are inside A-LEN, A-OUTBOUND, A-CLEANUP, A-NICKRES, A-REG, A-LISTS, A-NOECHO, A-NOTICE, and A-TOPIC, and they are listed again on the roadmap milestones that must resolve them. C-005 is resolved. The others are open.

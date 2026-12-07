@@ -25,9 +25,9 @@ Depends on M0.
 
 Parse and serialize with bounded framing and fallible encoding. No Tokio. Detect an oversized inbound frame, and represent and encode `417` (`ERR_INPUTTOOLONG`). Do not transmit that numeric over TCP in this milestone. Encoding it is not verification of oversized-input handling. Parse a syntactically valid client-supplied prefix without using it as the command origin. Discarding that prefix is ENG-004 (A-PREFIX).
 
-Open before this milestone can be accepted:
+Status: implemented on `eng-002-protocol-foundation`. Not accepted. Independent review and owner acceptance are still required. This status does not authorize ENG-003.
 
-- C-005, recorded in A-LEN and A-OUTBOUND. Finish outbound grammar validation: command syntax, prefix syntax, parameter count, illegal middle parameters, and embedded control characters. Define the framing byte limit for both CRLF and accepted lone-LF input.
+C-005 is resolved in A-LEN and A-OUTBOUND. No C-* obligation remains open for this milestone. Acceptance still requires review.
 
 ## M2 — ENG-003 — Asynchronous networking
 

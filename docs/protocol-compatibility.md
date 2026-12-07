@@ -1,8 +1,8 @@
 # Protocol compatibility
 
-Nothing in this file is implemented. Nothing in this file is verified.
+Implementation status is `unimplemented`, `partial`, or `implemented`. Verification status is `unverified` or `verified`. `verified` requires a named automated test or a recorded client session. A row can be implemented and still unverified. `verified` applies only to the behavior in that row. Representing or encoding a numeric does not verify that it was transmitted, and it does not verify that the input which produces it was handled.
 
-Implementation status is `unimplemented`, `partial`, or `implemented`. Verification status is `unverified` or `verified`. `verified` requires a named automated test or a recorded client session. A row can be implemented and still unverified. `verified` applies only to the behavior in that row. Representing or encoding a numeric does not verify that it was transmitted, and it does not verify that the input which produces it was handled. This repository has no such test.
+An ENG-002 row marked `verified` names a test in `rusty-ircd-protocol`. That is not a TCP session and it is not wire-level verification.
 
 Specifications cited below were the references for the approved architecture. Citing one here is not a claim that this tree follows it.
 
@@ -10,7 +10,7 @@ Specifications cited below were the references for the approved architecture. Ci
 
 | Item | Planned behavior | Specification | Milestone | Implementation | Verification |
 |---|---|---|---|---|---|
-| Client prefix parse | Parse a syntactically valid client-supplied source. Parsing accepts the grammar and does not treat that source as the origin of the command. | <https://modern.ircdocs.horse/#source> | ENG-002 | unimplemented | unverified |
+| Client prefix parse | Parse a syntactically valid client-supplied source (`name`, `name@host`, `name!user`, or `name!user@host`) and retain its text. Parsing does not treat that source as the origin of the command. Nickname character policy is not applied. | <https://modern.ircdocs.horse/#source> | ENG-002 | implemented | verified, in-crate: `client_source_is_preserved_and_is_not_the_command` |
 | Client prefix discard | During authoritative command processing, discard any client-supplied prefix. Every outbound prefix is built from state the server owns (A-PREFIX). | <https://modern.ircdocs.horse/#source> | ENG-004 | unimplemented | unverified |
 
 ## Commands
@@ -36,6 +36,27 @@ Specifications cited below were the references for the approved architecture. Ci
 | WHOIS | One nickname. Pending reservations are not visible. | <https://modern.ircdocs.horse/#whois-message> | ENG-005 | unimplemented | unverified |
 
 `MODE` is not planned. U-MODE-WRITE remains unresolved. `message-tags` is not planned until U-TAG-ESCAPE is reviewed.
+
+## Protocol foundation
+
+These rows are the ENG-002 crate. They do not include TCP, registration, or command execution.
+
+| Item | Behavior | Specification | Milestone | Implementation | Verification |
+|---|---|---|---|---|---|
+| CRLF framing | A CRLF-terminated payload is one message. The delimiter is not part of the payload. Input may arrive in any fragments, and one chunk may contain several messages. | <https://modern.ircdocs.horse/#message-format> | ENG-002 | implemented | verified, in-crate: `complete_crlf_message_strips_delimiter`, `every_split_of_crlf_yields_one_message`, `several_messages_in_one_chunk` |
+| Lone LF | A lone LF ends a message. It is not sent. | <https://modern.ircdocs.horse/#compatibility-with-incorrect-software> | ENG-002 | implemented | verified, in-crate: `complete_lone_lf_message_strips_delimiter`, `every_split_of_lone_lf_yields_one_message` |
+| Empty lines | A delimiter with an empty payload is ignored. | <https://modern.ircdocs.horse/#message-format> | ENG-002 | implemented | verified, in-crate: `empty_lines_are_ignored` |
+| Lone CR | A CR that is not followed by LF is payload, not a delimiter. The parser then rejects the CR. Modern IRC permits treating lone CR as a delimiter; this crate does not. U-IRCTEST-PREFIX remains open. | <https://modern.ircdocs.horse/#compatibility-with-incorrect-software> | ENG-002 | implemented | verified, in-crate: `lone_cr_is_payload_not_a_delimiter`, `embedded_controls_and_invalid_utf8` |
+| Inbound budget | The budget is 512 bytes counted as the payload plus a CRLF. A lone LF consumes that same two-byte budget. 510 payload bytes are accepted with either terminator. 511 payload bytes are oversized for both. See A-LEN. | <https://modern.ircdocs.horse/#message-format> | ENG-002 | implemented | verified, in-crate: `payload_of_510_with_crlf_is_accepted`, `payload_of_510_with_lone_lf_is_accepted`, `payload_of_511_with_crlf_is_oversized`, `payload_of_511_with_lone_lf_is_oversized_and_not_truncated` |
+| Oversized recovery | An oversized line is reported once, not truncated, and not parsed. Bytes through the next LF are discarded. Later lines are framed. The framer holds at most 510 payload bytes and one pending CR. It does not close a connection. | <https://modern.ircdocs.horse/#errinputtoolong-417> | ENG-002 | implemented | verified, in-crate: `oversized_line_resynchronizes_on_lf_and_frames_the_next_message`, `byte_at_a_time_oversized_input_emits_once_and_never_buffers_past_511`, `repeated_oversized_lines_stay_bounded_and_then_frame` |
+| UTF-8 | A framed payload that is not UTF-8 is rejected. It is not decoded as Latin-1. `UTF8ONLY` is not advertised here. | <https://modern.ircdocs.horse/#client-to-server-protocol-structure> and A-UTF8 | ENG-002 | implemented | verified, in-crate: `embedded_controls_and_invalid_utf8` |
+| Command grammar | A command is one or more ASCII letters, normalized to uppercase, or exactly three digits. | <https://modern.ircdocs.horse/#command> | ENG-002 | implemented | verified, in-crate: `middle_parameters_and_command_normalization`, `numeric_command_keeps_three_digits`, `malformed_syntax` |
+| Parameters | Middle and trailing parameters parse into one list. An empty trailing parameter is kept. More than 15 parameters parse. Encoding refuses more than 15 and refuses a non-final parameter that is empty, contains a space, or starts with `:`. | <https://modern.ircdocs.horse/#parameters> | ENG-002 | implemented | verified, in-crate: `empty_trailing_parameter`, `sixteen_parameters_parse`, `parameter_count_and_illegal_middle_placement` |
+| Unknown command | A syntactically valid command with no special meaning in this crate parses. `421` is not produced. | <https://modern.ircdocs.horse/#command> | ENG-002 | implemented | verified, in-crate: `unknown_command_is_syntactically_valid` |
+| Unsupported tags | A payload whose first byte is `@` is rejected. Tags are not parsed or stripped. The read cap stays 512 bytes. The error text does not include the line. | <https://ircv3.net/specs/extensions/message-tags.html> | ENG-002 | implemented | verified, in-crate: `unsupported_tags_are_rejected_without_exposing_the_line` |
+| Fallible encoding | `encode` writes one CRLF-terminated line of at most 512 bytes, or returns an error. It does not truncate. Callers fit trailing text on a UTF-8 character boundary before encoding. | A-OUTBOUND and <https://modern.ircdocs.horse/#message-format> | ENG-002 | implemented | verified, in-crate: `exact_512_byte_line_encodes_and_513_does_not`, `caller_fits_utf8_on_a_char_boundary_before_encode`, `valid_message_is_crlf_terminated` |
+| Embedded NUL, CR, and LF | Parse and encode reject NUL, CR, and LF in the message. Error text does not include the payload. | <https://modern.ircdocs.horse/#parameters> and A-SECRETS | ENG-002 | implemented | verified, in-crate: `embedded_controls_and_invalid_utf8`, `embedded_controls_are_rejected`, `control_errors_do_not_include_the_payload` |
+| ASCII casemapping | `A-Z` and `a-z` are equivalent. Other bytes are not folded, including `[]\~` versus `{}|^` and non-ASCII letters. The display string is unchanged. `CASEMAPPING` is not advertised here. | <https://modern.ircdocs.horse/#casemapping-parameter> and A-CASE | ENG-002 | implemented | verified, in-crate: `ascii_letters_match_and_rfc1459_extras_do_not`, `non_ascii_is_not_casefolded`, `canonical_key_folds_ascii_only_and_leaves_the_display_form` |
 
 ## Capability behavior
 
@@ -72,8 +93,8 @@ Specifications cited below were the references for the approved architecture. Ci
 | 403 ERR_NOSUCHCHANNEL | Unknown channel on `PART` and topic operations that require one. | <https://modern.ircdocs.horse/#errnosuchchannel-403> | ENG-005 | unimplemented | unverified |
 | 404 ERR_CANNOTSENDTOCHAN | Channel `PRIVMSG` that cannot be delivered, including a non-member (A-EXTMSG) and a relay that cannot fit. | <https://modern.ircdocs.horse/#errcannotsendtochan-404> | ENG-005 | unimplemented | unverified |
 | 407 ERR_TOOMANYTARGETS | A comma in `PRIVMSG` or `NOTICE`. C-007 decides what `NOTICE` does instead of an error reply. Modern IRC lists this numeric under `PRIVMSG` and does not give it a heading anchor. | <https://modern.ircdocs.horse/#privmsg-message> | ENG-005 | unimplemented | unverified |
-| 417 oversized-frame detection | Detect an inbound line over the framing limit and do not truncate it. C-005 sets the byte limit for CRLF and an accepted lone LF. Detection is not a transmitted reply. | <https://modern.ircdocs.horse/#errinputtoolong-417> | ENG-002 | unimplemented | unverified |
-| 417 ERR_INPUTTOOLONG encoding | Represent and encode numeric `417`. A successful encoding does not verify transmission and does not verify oversized-input handling. | <https://modern.ircdocs.horse/#errinputtoolong-417> | ENG-002 | unimplemented | unverified |
+| 417 oversized-frame detection | Detect a payload over 510 bytes for both CRLF and lone LF, and do not truncate it. Detection is not a transmitted reply. C-005 is resolved in A-LEN. | <https://modern.ircdocs.horse/#errinputtoolong-417> | ENG-002 | implemented | verified, in-crate: `payload_of_511_with_crlf_is_oversized`, `payload_of_511_with_lone_lf_is_oversized_and_not_truncated` |
+| 417 ERR_INPUTTOOLONG encoding | Represent numeric `417` and encode `:<server> 417 <client> :Input line was too long`. A successful encoding does not verify transmission and does not verify oversized-input handling. | <https://modern.ircdocs.horse/#errinputtoolong-417> | ENG-002 | implemented | verified, in-crate: `numeric_417_representation_and_encoding` |
 | 417 ERR_INPUTTOOLONG transmission | Send `417` on the TCP connection when an oversized frame is detected. Close the connection if the stream can no longer be framed (A-LEN). Oversized-input handling is verified on the connection, not by the encoder. | <https://modern.ircdocs.horse/#errinputtoolong-417> | ENG-003 | unimplemented | unverified |
 | 417 registered-client regression | After registration, an oversized inbound line still gets `417`, is not truncated, and closes the connection when the stream can no longer be framed (A-LEN). | <https://modern.ircdocs.horse/#errinputtoolong-417> | ENG-004 | unimplemented | unverified |
 | 421 ERR_UNKNOWNCOMMAND | Well-formed unknown command after registration. | <https://modern.ircdocs.horse/#errunknowncommand-421> | ENG-004 | unimplemented | unverified |

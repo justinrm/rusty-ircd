@@ -18,4 +18,4 @@ Relaying the client prefix matches some broken tests and is a spoof.
 
 ## Consequences
 
-U-IRCTEST-PREFIX remains open until the relevant tests are read.
+Parsing retains a syntactically valid client source and does not treat that source as the origin of the command. Discarding it during command processing is ENG-004. U-IRCTEST-PREFIX remains open until the relevant tests are read.
